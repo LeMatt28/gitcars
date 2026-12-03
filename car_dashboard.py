@@ -11,7 +11,6 @@ st.title("CarPrice : Prédiction du Prix des Voitures d'Occasion")
 def load_data():
     df = pd.read_csv("cleared_dataset.csv")
     df["brand"] = df["brand"].astype(str).str.upper()
-    df["model"] = df["model"].astype(str).str.upper()
     df["title_status"] = df["title_status"].astype(str).str.upper()
     cols_num = ["year", "mileage", "price"]
     for col in cols_num:
@@ -77,10 +76,6 @@ with st.form("form_prediction"):
     c1, c2 = st.columns(2)
     with c1:
         marque_input = st.selectbox("Marque", liste_marques)
-        modeles_dispo = sorted(
-            df[df["brand"] == marque_input]["model"].unique().tolist()
-        )
-        modele_input = st.selectbox("Modèle", modeles_dispo)
         annee_input = st.number_input(
             "Année", min_value=1990, max_value=2026, value=2018
         )
@@ -95,13 +90,12 @@ with st.form("form_prediction"):
         input_user = pd.DataFrame(
             {
                 "brand": [marque_input],
-                "model": [modele_input],
                 "year": [annee_input],
                 "mileage": [km_input],
                 "title_status": [statut_input],
             }
         )
-        features = ["brand", "model", "year", "mileage", "title_status"]
+        features = ["brand", "year", "mileage", "title_status"]
         df_brut = df[features]
         df_combine = pd.concat([df_brut, input_user], ignore_index=True)
         df_dummies = pd.get_dummies(df_combine, drop_first=True)

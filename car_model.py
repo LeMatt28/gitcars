@@ -2,6 +2,8 @@
 Entraînement et évaluation du modèle de prédiction de prix.
 Équivalent de tardis_model.ipynb dans le projet TARDIS.
 """
+
+import os
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
@@ -12,12 +14,17 @@ import joblib
 
 
 def main():
+    if not os.path.exists("cleared_dataset.csv"):
+        raise FileNotFoundError(
+            "cleared_dataset.csv introuvable. Lancez d'abord car_eda.py"
+        )
+
     df = pd.read_csv("cleared_dataset.csv")
 
     target = "price"
 
     # Colonnes utilisées pour prédire le prix
-    features = ["brand", "model", "year", "mileage", "title_status"]
+    features = ["brand", "year", "mileage", "title_status"]
 
     X = df[features].copy()
     y = df[target].copy()

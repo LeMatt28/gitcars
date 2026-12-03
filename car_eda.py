@@ -2,15 +2,23 @@
 Nettoyage et exploration du dataset de voitures d'occasion.
 Équivalent de tardis_eda.ipynb dans le projet TARDIS.
 """
+
+import os
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 
 # Définition chemin vers fichier de données
-path = "./data/project_dataset.csv"
+path = "./project_dataset.csv"
+if not os.path.exists(path):
+    path = "./data/project_dataset.csv"
 
 # Lecture fichier CSV
 df = pd.read_csv(path)
+
+# Suppression de la colonne modèle
+if "model" in df.columns:
+    df = df.drop(columns=["model"])
 
 # Suppression doublons
 df = df.drop_duplicates()
@@ -20,9 +28,17 @@ df = df.drop_duplicates()
 # donc pas exploitables comme cible d'entraînement)
 df = df[df["price"] > 0]
 
+# Suppression de la marque Harley Davidson (y compris variantes habituelles)
+df["brand_normalized"] = (
+    df["brand"].astype(str).str.upper().str.replace("-", " ").str.replace("_", " ")
+)
+df = df[
+    ~df["brand_normalized"].str.contains(r"HARLEY.*DAVI.*SON", regex=True, na=False)
+]
+df = df.drop(columns=["brand_normalized"])
+
 # Normalisation du texte des colonnes catégorielles
 df["brand"] = df["brand"].astype(str).str.upper()
-df["model"] = df["model"].astype(str).str.upper()
 df["title_status"] = df["title_status"].astype(str).str.upper()
 
 # Conversion des colonnes numériques (au cas où elles seraient en texte)
@@ -53,10 +69,7 @@ plt.close()
 # --- Prix moyen par marque (top 10 marques les plus fréquentes) ---
 top_brands = df["brand"].value_counts().head(10).index
 brand_price = (
-    df[df["brand"].isin(top_brands)]
-    .groupby("brand")["price"]
-    .mean()
-    .sort_values()
+    df[df["brand"].isin(top_brands)].groupby("brand")["price"].mean().sort_values()
 )
 
 plt.figure(figsize=(10, 6))
